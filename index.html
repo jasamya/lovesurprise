@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Little Surprise For You ❤️</title>
+    <!-- Romantic Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Quicksand:wght@300;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --pink-light: #ffebf0;
+            --pink-main: #ff85a1;
+            --blush: #fbc2eb;
+            --lavender: #a6c1ee;
+            --white: #ffffff;
+            --text-color: #5d4a4a;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background: linear-gradient(135deg, var(--pink-light) 0%, var(--lavender) 100%);
+            color: var(--text-color);
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+
+        h1, h2 {
+            font-family: 'Dancing Script', cursive;
+        }
+
+        /* --- Components --- */
+        .btn {
+            background: var(--pink-main);
+            color: white;
+            border: none;
+            padding: 15px 35px;
+            border-radius: 50px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(255, 133, 161, 0.4);
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+            margin-top: 20px;
+            font-weight: 500;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 6px 20px rgba(255, 133, 161, 0.6);
+            background: #ff6b8d;
+        }
+
+        .btn-glow {
+            animation: glow 2s infinite;
+        }
+
+        @keyframes glow {
+            0% { box-shadow: 0 0 5px var(--pink-main); }
+            50% { box-shadow: 0 0 20px var(--pink-main); }
+            100% { box-shadow: 0 0 5px var(--pink-main); }
+        }
+
+        section {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 20px;
+            text-align: center;
+            position: relative;
+        }
+
+        /* --- Intro Section --- */
+        #intro {
+            background: linear-gradient(rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.2));
+        }
+
+        #intro h1 {
+            font-size: 3.5rem;
+            margin-bottom: 20px;
+            color: #d84361;
+        }
+
+        /* --- Background Hearts --- */
+        .bg-heart {
+            position: fixed;
+            color: rgba(255, 133, 161, 0.2);
+            font-size: 20px;
+            user-select: none;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        /* --- Message Cards --- */
+        .message-container {
+            max-width: 600px;
+            width: 100%;
+        }
+
+        .message-card {
+            background: rgba(255, 255, 255, 0.7);
+            padding: 30px;
+            border-radius: 20px;
+            margin-bottom: 20px;
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            transform: translateY(50px);
+            opacity: 0;
+            transition: all 0.8s ease-out;
+        }
+
+        .message-card.visible {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        /* --- Game Section --- */
+        #game {
+            background: rgba(255, 255, 255, 0.3);
+            position: relative;
+            overflow: hidden;
+            touch-action: none;
+        }
+
+        #game-canvas-container {
+            width: 100%;
+            height: 400px;
+            position: relative;
+            background: rgba(255, 255, 255, 0.4);
+            border-radius: 20px;
+            margin: 20px 0;
+            border: 2px dashed var(--pink-main);
+            overflow: hidden;
+            cursor: crosshair;
+        }
+
+        .falling-heart {
+            position: absolute;
+            font-size: 35px;
+            cursor: pointer;
+            user-select: none;
+            transition: transform 0.1s ease;
+            /* Increase hit area for easier clicking */
+            padding: 15px; 
+            margin: -15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .miss-message {
+            position: absolute;
+            color: #d84361;
+            font-weight: bold;
+            font-size: 0.9rem;
+            pointer-events: none;
+            animation: fadeUp 1s forwards;
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 1; transform: translateY(0); }
+            to { opacity: 0; transform: translateY(-50px); }
+        }
+
+        #score-board {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+
+        /* --- Reasons Section --- */
+        .reason-box {
+            min-height: 120px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            padding: 20px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+            margin: 20px 0;
+            width: 100%;
+            max-width: 500px;
+            color: #d84361;
+            font-style: italic;
+        }
+
+        /* --- Final Section --- */
+        #final {
+            display: none; /* Hidden until unlocked */
+            background: linear-gradient(to bottom, #fbc2eb 0%, #a6c1ee 100%);
+        }
+
+        .heartfelt-letter {
+            max-width: 700px;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 40px;
+            border-radius: 30px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.1);
+            line-height: 1.8;
+            font-size: 1.1rem;
+            text-align: left;
+            position: relative;
+        }
+
+        #typing-text {
+            min-height: 200px;
+        }
+
+        .quote {
+            margin-top: 30px;
+            text-align: center;
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.8rem;
+            color: var(--pink-main);
+        }
+
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            background-color: var(--pink-main);
+            z-index: 1000;
+        }
+
+        /* --- Responsive Adjustments --- */
+        @media (max-width: 600px) {
+            #intro h1 { font-size: 2.5rem; }
+            .heartfelt-letter { padding: 25px; font-size: 1rem; }
+            #game-canvas-container { height: 350px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Background Decoration -->
+    <div id="bg-hearts-container"></div>
+
+    <!-- 1. Intro Section -->
+    <section id="intro">
+        <h1 id="welcome-text">Hey Love ❤️</h1>
+        <p style="font-size: 1.3rem;">I made something special just for you...</p>
+        <button class="btn btn-glow" onclick="scrollToSection('messages')">Start 🌸</button>
+    </section>
+
+    <!-- 2. Sweet Messages -->
+    <section id="messages">
+        <h2 style="font-size: 2.5rem; margin-bottom: 40px;">Just wanted to say...</h2>
+        <div class="message-container">
+            <div class="message-card">✨ You make everything so much better.</div>
+            <div class="message-card">🧸 You’re my favorite person in the entire world.</div>
+            <div class="message-card">😊 I still smile like a fool thinking about you.</div>
+            <div class="message-card">🌈 Every day with you is a new adventure.</div>
+        </div>
+        <button class="btn" onclick="scrollToSection('game')">Next 🍬</button>
+    </section>
+
+    <!-- 3. Love Game -->
+    <section id="game">
+        <h2 style="font-size: 2.5rem;">Catch My Love!</h2>
+        <p>Catch 5 hearts to unlock your surprise... 🥰</p>
+        <div id="score-board">Love collected: <span id="score">0</span> / 5 ❤️</div>
+        <div id="game-canvas-container">
+            <!-- Hearts will be spawned here -->
+        </div>
+        <div id="unlock-container" style="display: none;">
+            <p>You caught enough love! 💖</p>
+            <button class="btn btn-glow" onclick="scrollToSection('reasons')">Unlock Surprise 💌</button>
+        </div>
+    </section>
+
+    <!-- 4. Reasons I Love You -->
+    <section id="reasons">
+        <h2 style="font-size: 2.5rem;">Reasons I Love You</h2>
+        <div class="reason-box" id="reason-display">Click the button to see why you're amazing...</div>
+        <button class="btn" onclick="showNextReason()">Show Me Another ✨</button>
+        <button class="btn" id="reveal-final-btn" style="background: #a6c1ee; display:none;" onclick="revealFinal()">The Final Surprise... 🎁</button>
+    </section>
+
+    <!-- 5. Final Surprise -->
+    <section id="final">
+        <div class="heartfelt-letter">
+            <h2 style="text-align:center; color: var(--pink-main); margin-bottom: 20px;">To My Dearest,</h2>
+            <div id="typing-text"></div>
+            <div id="final-quote" class="quote"></div>
+            <p style="text-align: right; margin-top: 20px; font-weight: bold;">Forever Yours, <br> Pingu 🐧 ❤️</p>
+        </div>
+        <button class="btn" style="margin-top: 30px;" onclick="location.reload()">See it all again? 🔄</button>
+    </section>
+
+    <audio id="love-song" loop>
+        <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        // --- State ---
+        let score = 0;
+        const targetScore = 5; 
+        let gameActive = false;
+        let reasonsShown = 0;
+
+        const reasons = [
+            "The way your eyes sparkle when you're happy.",
+            "Your kindness towards everyone you meet.",
+            "How you make me feel safe and understood.",
+            "The silly little dances you do when you're excited.",
+            "Your incredible strength and resilience.",
+            "The way you laugh at my terrible jokes.",
+            "How you always know exactly what to say to cheer me up.",
+            "Your passion for the things you love.",
+            "The way you look in the morning light.",
+            "Just being you—there's nobody else like you.",
+            "The way you hold my hand like you never want to let go.",
+            "The scent of your perfume that lingers when you leave."
+        ];
+
+        const finalLetter = `I wanted to take a moment to tell you how much you truly mean to me. Since you came into my life, everything has felt brighter, warmer, and infinitely more beautiful. You aren't just my partner; you are my best friend, my confidant, and my greatest inspiration. \n\nThank you for choosing me every day, for being patient with me, and for loving me in a way I never knew was possible. I promise to keep catching hearts for you, to keep finding new reasons to love you, and to be by your side through every season of life. \n\nYou are my home.`;
+
+        const quotes = [
+            "\"Grow old with me! The best is yet to be.\"",
+            "\"In all the world, there is no heart for me like yours.\"",
+            "\"Whatever our souls are made of, his and mine are the same.\"",
+            "\"I love you not only for what you are, but for what I am when I am with you.\""
+        ];
+
+        // --- Initialization ---
+        window.onload = () => {
+            createBackgroundHearts();
+            setupScrollAnimation();
+        };
+
+        // --- Background Hearts ---
+        function createBackgroundHearts() {
+            const container = document.getElementById('bg-hearts-container');
+            for (let i = 0; i < 20; i++) {
+                const heart = document.createElement('div');
+                heart.className = 'bg-heart';
+                heart.innerHTML = '❤️';
+                heart.style.left = Math.random() * 100 + 'vw';
+                heart.style.top = Math.random() * 100 + 'vh';
+                heart.style.fontSize = (Math.random() * 20 + 10) + 'px';
+                heart.style.animation = `float ${Math.random() * 5 + 5}s linear infinite`;
+                container.appendChild(heart);
+            }
+        }
+
+        // --- Scroll Logic ---
+        function scrollToSection(id) {
+            const el = document.getElementById(id);
+            el.scrollIntoView({ behavior: 'smooth' });
+            
+            if (id === 'game' && !gameActive) {
+                startGame();
+            }
+        }
+
+        function setupScrollAnimation() {
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                    }
+                });
+            }, { threshold: 0.2 });
+
+            document.querySelectorAll('.message-card').forEach(card => {
+                observer.observe(card);
+            });
+        }
+
+        // --- Game Logic ---
+        function startGame() {
+            gameActive = true;
+            score = 0;
+            document.getElementById('score').innerText = score;
+            const container = document.getElementById('game-canvas-container');
+            
+            const spawnInterval = setInterval(() => {
+                if (!gameActive) {
+                    clearInterval(spawnInterval);
+                    return;
+                }
+                createFallingHeart(container);
+            }, 1000); 
+        }
+
+        function createFallingHeart(container) {
+            const heart = document.createElement('div');
+            heart.className = 'falling-heart';
+            heart.innerHTML = Math.random() > 0.3 ? '❤️' : '💖';
+            heart.style.left = Math.random() * (container.offsetWidth - 60) + 'px';
+            heart.style.top = '-60px';
+            
+            let pos = -60;
+            const speed = Math.random() * 0.8 + 1.2; 
+            
+            const move = () => {
+                if (!gameActive) {
+                    heart.remove();
+                    return;
+                }
+                pos += speed;
+                heart.style.top = pos + 'px';
+
+                if (pos > container.offsetHeight) {
+                    showMissMessage(heart.style.left, container);
+                    heart.remove();
+                } else {
+                    requestAnimationFrame(move);
+                }
+            };
+
+            heart.addEventListener('mousedown', (e) => handleHeartCatch(e, heart));
+            heart.addEventListener('touchstart', (e) => {
+                e.preventDefault(); 
+                handleHeartCatch(e, heart);
+            });
+
+            container.appendChild(heart);
+            requestAnimationFrame(move);
+        }
+
+        function handleHeartCatch(e, heartEl) {
+            if (heartEl.dataset.caught) return;
+            heartEl.dataset.caught = "true";
+            
+            score++;
+            document.getElementById('score').innerText = score;
+            heartEl.style.transform = 'scale(2.5)';
+            heartEl.style.opacity = '0';
+            heartEl.style.pointerEvents = 'none';
+            
+            setTimeout(() => heartEl.remove(), 200);
+
+            if (score >= targetScore) {
+                endGame();
+            }
+        }
+
+        function showMissMessage(left, container) {
+            const msg = document.createElement('div');
+            msg.className = 'miss-message';
+            msg.innerText = "Don't drop my love! 😤";
+            msg.style.left = left;
+            msg.style.bottom = '10px';
+            container.appendChild(msg);
+            setTimeout(() => msg.remove(), 1000);
+        }
+
+        function endGame() {
+            gameActive = false;
+            document.getElementById('unlock-container').style.display = 'block';
+            const container = document.getElementById('game-canvas-container');
+            container.style.borderColor = '#4CAF50';
+            container.style.background = 'rgba(200, 255, 200, 0.3)';
+            
+            const remaining = container.querySelectorAll('.falling-heart');
+            remaining.forEach(h => h.remove());
+        }
+
+        // --- Reasons Logic ---
+        let availableReasons = [...reasons];
+        function showNextReason() {
+            if (availableReasons.length === 0) {
+                availableReasons = [...reasons];
+            }
+            const randomIndex = Math.floor(Math.random() * availableReasons.length);
+            const reason = availableReasons.splice(randomIndex, 1)[0];
+            
+            const display = document.getElementById('reason-display');
+            display.style.opacity = 0;
+            
+            setTimeout(() => {
+                display.innerText = `"${reason}"`;
+                display.style.opacity = 1;
+                reasonsShown++;
+                if (reasonsShown >= 3) { 
+                    document.getElementById('reveal-final-btn').style.display = 'inline-block';
+                }
+            }, 300);
+        }
+
+        // --- Final Surprise Logic ---
+        function revealFinal() {
+            document.getElementById('final').style.display = 'flex';
+            scrollToSection('final');
+            startTyping();
+            startConfetti();
+            
+            const audio = document.getElementById('love-song');
+            audio.volume = 0.3;
+            audio.play().catch(e => console.log("Audio requires manual start"));
+        }
+
+        function startTyping() {
+            const textElement = document.getElementById('typing-text');
+            const quoteElement = document.getElementById('final-quote');
+            let i = 0;
+            textElement.innerHTML = "";
+
+            function type() {
+                if (i < finalLetter.length) {
+                    textElement.innerHTML += finalLetter.charAt(i) === '\n' ? '<br>' : finalLetter.charAt(i);
+                    i++;
+                    setTimeout(type, 40);
+                } else {
+                    quoteElement.innerText = quotes[Math.floor(Math.random() * quotes.length)];
+                    quoteElement.style.opacity = 0;
+                    quoteElement.style.transition = "opacity 2s ease";
+                    setTimeout(() => quoteElement.style.opacity = 1, 500);
+                }
+            }
+            type();
+        }
+
+        function startConfetti() {
+            for (let i = 0; i < 100; i++) {
+                setTimeout(() => {
+                    const confetti = document.createElement('div');
+                    confetti.className = 'confetti';
+                    confetti.style.left = Math.random() * 100 + 'vw';
+                    confetti.style.top = '-10px';
+                    confetti.style.backgroundColor = `hsl(${Math.random() * 30 + 330}, 100%, 70%)`;
+                    confetti.style.borderRadius = Math.random() > 0.5 ? '50%' : '0';
+                    confetti.style.width = Math.random() * 10 + 5 + 'px';
+                    confetti.style.height = confetti.style.width;
+                    
+                    document.body.appendChild(confetti);
+
+                    const animation = confetti.animate([
+                        { transform: `translate(0, 0) rotate(0deg)`, opacity: 1 },
+                        { transform: `translate(${Math.random() * 100 - 50}px, 100vh) rotate(${Math.random() * 360}deg)`, opacity: 0 }
+                    ], {
+                        duration: Math.random() * 3000 + 2000,
+                        easing: 'ease-out'
+                    });
+
+                    animation.onfinish = () => confetti.remove();
+                }, i * 50);
+            }
+        }
+    </script>
+</body>
+</html>
